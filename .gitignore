@@ -1,0 +1,6 @@
+kafka_2.13-3.5.0/
+*.tgz*
+.env
+live_pricing.csv
+awscliv2.zip
+venv/

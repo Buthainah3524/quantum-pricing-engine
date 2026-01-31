@@ -1,0 +1,18 @@
+# =====================================================
+# DBT PROFILES - SNOWFLAKE CONNECTION
+# =====================================================
+
+quantum_profile:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: NKSSMFI-KK84996
+      user: BUTHAINAH3524
+      password: ButhainahAtef432003
+      role: ACCOUNTADMIN
+      database: QUANTUM_DB
+      warehouse: QUANTUM_WH
+      schema: STAGING
+      threads: 1
+      client_session_keep_alive: False

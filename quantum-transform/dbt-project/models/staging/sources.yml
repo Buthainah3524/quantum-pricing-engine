@@ -1,0 +1,44 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw data loaded from S3
+    database: "{{ env_var('SNOWFLAKE_DATABASE', 'QUANTUM_DB') }}"
+    schema: RAW
+    
+    tables:
+      - name: customers_raw
+        description: Raw customer data
+        columns:
+          - name: customer_id
+            description: Unique customer identifier
+            tests:
+              - unique
+              - not_null
+              
+      - name: products_raw
+        description: Raw product catalog
+        columns:
+          - name: product_id
+            description: Unique product identifier
+            tests:
+              - unique
+              - not_null
+          - name: sku
+            description: Product SKU
+            tests:
+              - unique
+              - not_null
+              
+      - name: transactions_raw
+        description: Raw transaction data
+        columns:
+          - name: transaction_id
+            description: Unique transaction identifier
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: Customer who made the transaction
+            tests:
+              - not_null

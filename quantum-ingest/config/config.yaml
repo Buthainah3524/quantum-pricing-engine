@@ -1,0 +1,418 @@
+# =====================================================
+# QUANTUM PRICING ENGINE - CONFIGURATION
+# =====================================================
+# Author: Buthainah Elfakharany
+# Purpose: Central configuration for data ingestion
+# Last Updated: January 2026
+# =====================================================
+
+# =====================================================
+# PROJECT SETTINGS
+# =====================================================
+project:
+  name: quantum-pricing-engine
+  version: 0.1.0
+  environment: development  # development, staging, production
+  author: Buthainah Elfakharany
+  description: AI-Powered Dynamic Pricing & Revenue Intelligence Platform
+
+# =====================================================
+# AWS CONFIGURATION
+# =====================================================
+aws:
+  region: us-east-1
+  account_id: 790402872027
+  
+  # S3 Buckets
+  s3:
+    bucket_name: quantum-pricing-data-dev
+    prefixes:
+      raw: raw/
+      processed: processed/
+      models: models/
+      archive: archive/
+      logs: logs/
+      temp: temp/
+    
+    # Data Lake Structure (Bronze/Silver/Gold)
+    data_lake:
+      bronze:
+        competitor_prices: raw/competitor_prices/
+        transactions: raw/transactions/
+        customer_events: raw/customer_events/
+        product_catalog: raw/product_catalog/
+      silver:
+        cleaned_prices: processed/cleaned_prices/
+        enriched_transactions: processed/enriched_transactions/
+        customer_360: processed/customer_360/
+      gold:
+        pricing_analytics: processed/analytics/pricing/
+        customer_analytics: processed/analytics/customer/
+        revenue_metrics: processed/analytics/revenue/
+  
+  # Kinesis Streams
+  kinesis:
+    streams:
+      transactions: quantum-transactions-stream
+      events: quantum-events-stream
+      prices: quantum-prices-stream
+    shard_count: 1
+    retention_hours: 24
+  
+  # Lambda Functions
+  lambda:
+    functions:
+      scraper: quantum-competitor-scraper
+      processor: quantum-data-processor
+      loader: quantum-data-loader
+    timeout: 300
+    memory: 512
+  
+  # SageMaker
+  sagemaker:
+    role_arn: arn:aws:iam::790402872027:role/SageMakerExecutionRole
+    instance_type: ml.m5.xlarge
+    endpoint_name: quantum-pricing-endpoint
+
+# =====================================================
+# SNOWFLAKE CONFIGURATION
+# =====================================================
+snowflake:
+  account: ""  # Add after Snowflake signup
+  warehouse: QUANTUM_WH
+  database: QUANTUM_DB
+  role: ACCOUNTADMIN
+  
+  # Schemas
+  schemas:
+    raw: RAW
+    staging: STAGING
+    analytics: ANALYTICS
+    ml_features: ML_FEATURES
+  
+  # Tables Structure
+  tables:
+    raw:
+      - competitor_prices_raw
+      - transactions_raw
+      - customer_events_raw
+      - product_catalog_raw
+    staging:
+      - stg_prices
+      - stg_transactions
+      - stg_customers
+      - stg_products
+    analytics:
+      - dim_customer
+      - dim_product
+      - dim_date
+      - fact_transactions
+      - fact_price_changes
+      - mart_customer_360
+      - mart_pricing_analytics
+  
+  # Warehouse Settings
+  warehouse_config:
+    size: XSMALL
+    auto_suspend: 300  # 5 minutes
+    auto_resume: true
+    min_cluster_count: 1
+    max_cluster_count: 3
+
+# =====================================================
+# WEB SCRAPING CONFIGURATION
+# =====================================================
+scraping:
+  # Competitor Sources
+  competitors:
+    amazon:
+      enabled: true
+      base_url: https://www.amazon.com
+      frequency: hourly
+      max_products: 1000
+      categories:
+        - electronics
+        - home-garden
+        - clothing
+      priority: high
+    
+    walmart:
+      enabled: true
+      base_url: https://www.walmart.com
+      frequency: hourly
+      max_products: 1000
+      categories:
+        - electronics
+        - home
+      priority: high
+    
+    ebay:
+      enabled: true
+      base_url: https://www.ebay.com
+      frequency: daily
+      max_products: 500
+      priority: medium
+    
+    target:
+      enabled: false
+      base_url: https://www.target.com
+      frequency: daily
+      max_products: 500
+      priority: low
+  
+  # Scraping Settings
+  settings:
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+    max_retries: 3
+    retry_delay: 5  # seconds
+    timeout: 30
+    concurrent_requests: 5
+    delay_between_requests: 2
+    respect_robots_txt: true
+    
+    # Anti-Detection
+    randomize_user_agent: true
+    use_proxies: false
+    rotate_ip: false
+    
+    # Headers
+    headers:
+      Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
+      Accept-Language: en-US,en;q=0.5
+      Accept-Encoding: gzip, deflate, br
+      DNT: "1"
+      Connection: keep-alive
+      Upgrade-Insecure-Requests: "1"
+  
+  # Proxy Configuration (if enabled)
+  proxy:
+    enabled: false
+    provider: ""
+    api_key: ""
+    rotation: true
+
+# =====================================================
+# DATA GENERATION (for development/testing)
+# =====================================================
+data_generation:
+  enabled: true
+  
+  # Sample Data Sizes
+  sample_sizes:
+    customers: 10000
+    products: 1000
+    transactions: 50000
+    events: 100000
+  
+  # Customer Generation
+  customers:
+    segments:
+      - name: high_value
+        percentage: 20
+        avg_clv: 5000
+        churn_rate: 0.05
+      - name: medium_value
+        percentage: 50
+        avg_clv: 1500
+        churn_rate: 0.15
+      - name: low_value
+        percentage: 30
+        avg_clv: 500
+        churn_rate: 0.30
+  
+  # Product Generation
+  products:
+    categories:
+      - electronics
+      - clothing
+      - home_garden
+      - sports
+      - books
+    price_ranges:
+      electronics: [50, 2000]
+      clothing: [10, 200]
+      home_garden: [20, 500]
+      sports: [15, 300]
+      books: [5, 50]
+  
+  # Transaction Generation
+  transactions:
+    date_range:
+      start: 2023-01-01
+      end: 2026-01-26
+    seasonality: true
+    trend: increasing
+
+# =====================================================
+# DATA QUALITY
+# =====================================================
+data_quality:
+  # Great Expectations
+  great_expectations:
+    enabled: true
+    checkpoint_frequency: daily
+    
+    # Expectations
+    expectations:
+      completeness:
+        - column: customer_id
+          null_percentage: 0.0
+        - column: product_id
+          null_percentage: 0.0
+        - column: price
+          null_percentage: 0.0
+      
+      validity:
+        - column: price
+          min: 0
+          max: 100000
+        - column: quantity
+          min: 1
+          max: 1000
+      
+      uniqueness:
+        - column: transaction_id
+          unique: true
+  
+  # Anomaly Detection
+  anomaly_detection:
+    enabled: true
+    methods:
+      - isolation_forest
+      - zscore
+    thresholds:
+      price_change: 0.5  # 50% change
+      volume_spike: 3.0  # 3x standard deviation
+
+# =====================================================
+# LOGGING CONFIGURATION
+# =====================================================
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # File Logging
+  file:
+    enabled: true
+    path: ./logs/quantum.log
+    max_bytes: 10485760  # 10MB
+    backup_count: 5
+  
+  # Console Logging
+  console:
+    enabled: true
+    colorize: true
+  
+  # CloudWatch Logging
+  cloudwatch:
+    enabled: false
+    log_group: /aws/quantum-pricing-engine
+    log_stream: application
+
+# =====================================================
+# SCHEDULING & ORCHESTRATION
+# =====================================================
+scheduling:
+  # Airflow DAGs
+  dags:
+    competitor_scraping:
+      schedule: "0 * * * *"  # Every hour
+      max_active_runs: 1
+      catchup: false
+    
+    customer_360_refresh:
+      schedule: "0 2 * * *"  # Daily at 2 AM
+      max_active_runs: 1
+      catchup: false
+    
+    ml_training:
+      schedule: "0 3 * * 0"  # Weekly on Sunday at 3 AM
+      max_active_runs: 1
+      catchup: false
+    
+    churn_prediction:
+      schedule: "0 4 * * *"  # Daily at 4 AM
+      max_active_runs: 1
+      catchup: false
+
+# =====================================================
+# NOTIFICATION & ALERTING
+# =====================================================
+notifications:
+  # Email Alerts
+  email:
+    enabled: false
+    smtp_host: smtp.gmail.com
+    smtp_port: 587
+    from_address: alerts@quantum-pricing.com
+    to_addresses:
+      - your_email@example.com
+    
+    # Alert Types
+    alerts:
+      - type: data_quality_failure
+        severity: high
+      - type: pipeline_failure
+        severity: critical
+      - type: model_drift
+        severity: medium
+  
+  # Slack Alerts
+  slack:
+    enabled: false
+    webhook_url: ""
+    channel: "#data-alerts"
+    username: Quantum Bot
+  
+  # AWS SNS
+  sns:
+    enabled: false
+    topic_arn: arn:aws:sns:us-east-1:790402872027:quantum-alerts
+
+# =====================================================
+# PERFORMANCE & OPTIMIZATION
+# =====================================================
+performance:
+  # Batch Processing
+  batch_size: 10000
+  
+  # Parallel Processing
+  max_workers: 4
+  
+  # Caching
+  cache:
+    enabled: true
+    backend: redis
+    ttl: 3600  # 1 hour
+  
+  # Query Optimization
+  query_optimization:
+    enable_pushdown: true
+    partition_pruning: true
+    
+# =====================================================
+# FEATURE FLAGS
+# =====================================================
+features:
+  real_time_pricing: true
+  churn_prediction: true
+  customer_segmentation: true
+  competitor_tracking: true
+  ml_models: true
+  graph_analytics: false  # Coming in Phase 3
+  reinforcement_learning: false  # Coming in Phase 3
+  ab_testing: false  # Coming in Phase 3
+
+# =====================================================
+# DEVELOPMENT SETTINGS
+# =====================================================
+development:
+  debug_mode: true
+  mock_external_apis: false
+  sample_data_only: false
+  skip_validations: false
+  verbose_logging: true
+
+# =====================================================
+# END OF CONFIGURATION
+# =====================================================

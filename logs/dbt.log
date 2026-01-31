@@ -1,0 +1,15 @@
+[0m17:25:58.919469 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x77891cc2b680>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x77891a372d50>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x77891995b6e0>]}
+
+
+============================== 17:25:59.087352 | 64db97ee-cae3-487c-92dd-46bbcbf3b733 ==============================
+[0m17:25:59.087352 [info ] [MainThread]: Running with dbt=1.8.0
+[0m17:25:59.087893 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/home/buthainah/.dbt', 'version_check': 'True', 'debug': 'False', 'log_path': 'logs', 'fail_fast': 'False', 'warn_error': 'None', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'log_format': 'default', 'invocation_command': 'dbt seed', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'True'}
+[0m17:25:59.088231 [error] [MainThread]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path /home/buthainah/quantum-pricing-engine/dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m17:25:59.142964 [debug] [MainThread]: Resource report: {"command_name": "seed", "command_wall_clock_time": 0.5320806, "process_user_time": 1.440874, "process_kernel_time": 0.366393, "process_mem_max_rss": "90812", "process_in_blocks": "64104", "process_out_blocks": "16", "command_success": false}
+[0m17:25:59.144315 [debug] [MainThread]: Command `dbt seed` failed at 17:25:59.144051 after 0.53 seconds
+[0m17:25:59.145211 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x778919af7140>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x778919d85c70>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x778919d867e0>]}
+[0m17:25:59.146139 [debug] [MainThread]: Flushing usage events
